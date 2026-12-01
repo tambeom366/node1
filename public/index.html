@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevOps Cloud | Deployment Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #080d19;
+    --panel: rgba(18, 28, 48, .78);
+    --border: rgba(148, 163, 184, .16);
+    --text: #edf4ff;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --green: #34d399;
+    --purple: #a78bfa;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 550px;
+    height: 550px;
+    background: #2563eb;
+    filter: blur(180px);
+    opacity: .19;
+    top: -180px;
+    left: -150px;
+    z-index: -1;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    width: 450px;
+    height: 450px;
+    background: #7c3aed;
+    filter: blur(180px);
+    opacity: .17;
+    bottom: -150px;
+    right: -100px;
+    z-index: -1;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 8%;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(15px);
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.8px;
+}
+
+.logo span {
+    color: var(--cyan);
+}
+
+.nav-status {
+    border: 1px solid rgba(52,211,153,.3);
+    color: var(--green);
+    padding: 9px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    background: rgba(52,211,153,.08);
+}
+
+.dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 7px;
+    box-shadow: 0 0 12px var(--green);
+    animation: pulse 1.5s infinite;
+}
+
+.container {
+    width: 84%;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.hero {
+    padding: 100px 0 65px;
+    text-align: center;
+    animation: fadeUp .8s ease both;
+}
+
+.tag {
+    display: inline-block;
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.04);
+    border-radius: 30px;
+    color: var(--cyan);
+    font-size: 12px;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-size: clamp(38px, 6vw, 68px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -3px;
+}
+
+.gradient {
+    background: linear-gradient(90deg,#38bdf8,#818cf8,#c084fc);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    color: var(--muted);
+    max-width: 650px;
+    margin: 22px auto 30px;
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+.button {
+    display: inline-block;
+    text-decoration: none;
+    padding: 13px 22px;
+    border-radius: 10px;
+    background: linear-gradient(100deg,#0284c7,#6366f1);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    transition: .3s;
+    box-shadow: 0 8px 30px rgba(59,130,246,.2);
+}
+
+.button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 35px rgba(59,130,246,.4);
+}
+
+.section-title {
+    font-size: 22px;
+    margin-bottom: 22px;
+    letter-spacing: -.5px;
+}
+
+.section-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: -12px;
+    margin-bottom: 25px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 18px;
+    margin-bottom: 65px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 25px;
+    backdrop-filter: blur(15px);
+    transition: .3s;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(56,189,248,.5);
+    box-shadow: 0 15px 40px rgba(0,0,0,.2);
+}
+
+.stat-icon {
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.stat-number {
+    font-size: 27px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.pipeline {
+    margin-bottom: 65px;
+}
+
+.pipeline-grid {
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 12px;
+}
+
+.step {
+    text-align: center;
+    padding: 24px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: .3s;
+}
+
+.step:hover {
+    transform: scale(1.04);
+    border-color: var(--cyan);
+}
+
+.step-icon {
+    font-size: 31px;
+    margin-bottom: 13px;
+}
+
+.step h3 {
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.step p {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.tech-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 18px;
+    margin-bottom: 65px;
+}
+
+.tech-card h3 {
+    font-size: 16px;
+    margin: 12px 0;
+}
+
+.tech-card p {
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 12px;
+}
+
+.tech-icon {
+    font-size: 34px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px 10px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+footer span {
+    color: var(--cyan);
+}
+
+@keyframes pulse {
+    50% { opacity: .35; }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width:750px) {
+    .container { width: 90%; }
+    nav { padding: 20px 5%; }
+    .hero { padding: 75px 0 45px; }
+    h1 { letter-spacing: -1.5px; }
+    .stats, .tech-grid { grid-template-columns: 1fr; }
+    .pipeline-grid { grid-template-columns: repeat(2,1fr); }
+}
+
+@media(max-width:420px) {
+    .pipeline-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">DEVOPS<span>CLOUD</span> ⚡</div>
+    <div class="nav-status"><span class="dot"></span> SYSTEM ONLINE</div>
+</nav>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="tag">🚀 AUTOMATED CLOUD DEPLOYMENT PLATFORM</div>
+
+        <h1>
+            Build. Deploy.<br>
+            <span class="gradient">Scale Without Limits.</span>
+        </h1>
+
+        <p>
+            Welcome to our automated CI/CD deployment environment.
+            Powered by GitHub Actions, Docker Hub and AWS EC2,
+            delivering applications faster, smarter and more reliably.
+        </p>
+
+        <a class="button" href="#pipeline">Explore Our Pipeline →</a>
+    </section>
+
+    <section class="stats">
+        <div class="card">
+            <div class="stat-icon">🟢</div>
+            <div class="stat-number">ONLINE</div>
+            <div class="stat-label">Application Status</div>
+        </div>
+
+        <div class="card">
+            <div class="stat-icon">🐳</div>
+            <div class="stat-number">DOCKER</div>
+            <div class="stat-label">Containerized Application</div>
+        </div>
+
+        <div class="card">
+            <div class="stat-icon">☁️</div>
+            <div class="stat-number">AWS EC2</div>
+            <div class="stat-label">Cloud Hosting Platform</div>
+        </div>
+    </section>
+
+    <section class="pipeline" id="pipeline">
+        <h2 class="section-title">⚙️ CI/CD Deployment Pipeline</h2>
+        <p class="section-subtitle">From source code to live production deployment.</p>
+
+        <div class="pipeline-grid">
+            <div class="step">
+                <div class="step-icon">💻</div>
+                <h3>Source Code</h3>
+                <p>Node.js Application</p>
+            </div>
+
+            <div class="step">
+                <div class="step-icon">🐙</div>
+                <h3>GitHub</h3>
+                <p>Push & Version Control</p>
+            </div>
+
+            <div class="step">
+                <div class="step-icon">⚡</div>
+                <h3>Actions</h3>
+                <p>Automated CI/CD</p>
+            </div>
+
+            <div class="step">
+                <div class="step-icon">🐳</div>
+                <h3>Docker Hub</h3>
+                <p>Image Build & Storage</p>
+            </div>
+
+            <div class="step">
+                <div class="step-icon">☁️</div>
+                <h3>AWS EC2</h3>
+                <p>Live Deployment</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2 class="section-title">🛠️ Technology Stack</h2>
+        <p class="section-subtitle">Tools powering our deployment infrastructure.</p>
+
+        <div class="tech-grid">
+            <div class="card tech-card">
+                <div class="tech-icon">🟢</div>
+                <h3>Node.js</h3>
+                <p>Fast and scalable JavaScript runtime powering our backend application.</p>
+            </div>
+
+            <div class="card tech-card">
+                <div class="tech-icon">🐙</div>
+                <h3>GitHub Actions</h3>
+                <p>Automated workflows that build and deploy whenever code is pushed.</p>
+            </div>
+
+            <div class="card tech-card">
+                <div class="tech-icon">🐳</div>
+                <h3>Docker</h3>
+                <p>Container technology that packages our application for consistent deployment.</p>
+            </div>
+
+            <div class="card tech-card">
+                <div class="tech-icon">📦</div>
+                <h3>Docker Hub</h3>
+                <p>Central image registry for storing and distributing container images.</p>
+            </div>
+
+            <div class="card tech-card">
+                <div class="tech-icon">☁️</div>
+                <h3>AWS EC2</h3>
+                <p>Cloud compute infrastructure hosting our live application.</p>
+            </div>
+
+            <div class="card tech-card">
+                <div class="tech-icon">🔐</div>
+                <h3>Secure Deployment</h3>
+                <p>GitHub Secrets and SSH authentication for deployment credentials.</p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    Built with ❤️ using <span>Node.js • Docker • GitHub Actions • AWS</span>
+    <br><br>
+    © 2026 DevOps Cloud Deployment Project
+</footer>
+
+</body>
+</html>
