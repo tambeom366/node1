@@ -1,5 +1,5 @@
 
-name: Node.js CI/CD - Docker Hub - AWS EC2
+name: Node.js CI/CD - Docker Hub - Helm - Argo CD
 
 on:
   push:
@@ -7,13 +7,16 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  build-and-deploy:
+  build-and-update-helm:
     runs-on: ubuntu-latest
 
     steps:
-      # Step 1: Checkout GitHub repository
-      - name: Checkout Code
+      # Step 1: Checkout application repository
+      - name: Checkout Application Code
         uses: actions/checkout@v4
 
       # Step 2: Login to Docker Hub
@@ -23,43 +26,50 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Step 3: Build and Push Docker Image
+      # Step 3: Build and push Docker image
       - name: Build and Push Docker Image
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/node1:latest
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/node1:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/node1:${{ github.sha }}
 
-      # Step 4: Setup SSH Agent
-      - name: Setup SSH
-        uses: webfactory/ssh-agent@v0.9.0
+      # Step 4: Checkout Helm repository
+      - name: Checkout Helm Repository
+        uses: actions/checkout@v4
         with:
-          ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
+          repository: tambeom366/node1-helm
+          token: ${{ secrets.HELM_REPO_TOKEN }}
+          ref: main
+          path: helm-config
 
-      # Step 5: Add EC2 to Known Hosts
-      - name: Add EC2 to Known Hosts
-        run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
-
-      # Step 6: Deploy Application on EC2
-      - name: Deploy on AWS EC2
+      # Step 5: Update Helm values.yaml
+      - name: Update Helm Image Tag
+        working-directory: helm-config
         env:
-          EC2_HOST: ${{ secrets.EC2_HOST }}
-          EC2_USER: ${{ secrets.EC2_USER }}
+          IMAGE_TAG: ${{ github.sha }}
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
-          IMAGE="${DOCKERHUB_USERNAME}/node1:latest"
+          sed -i "s|^  repository:.*|  repository: ${DOCKERHUB_USERNAME}/node1|" node1/values.yaml
+          sed -i "s|^  tag:.*|  tag: \"${IMAGE_TAG}\"|" node1/values.yaml
 
-          ssh "$EC2_USER@$EC2_HOST" "
-            docker pull $IMAGE &&
-            (docker stop node1 || true) &&
-            (docker rm node1 || true) &&
-            docker run -d \
-              --name node1 \
-              --restart unless-stopped \
-              -p 3000:3000 \
-              $IMAGE &&
-            docker ps
-          "
+          echo "Updated Helm values:"
+          cat node1/values.yaml
+
+      # Step 6: Commit and push Helm changes
+      - name: Commit and Push Helm Changes
+        working-directory: helm-config
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add node1/values.yaml
+
+          if git diff --cached --quiet; then
+            echo "No Helm changes to commit"
+          else
+            git commit -m "Update Node1 image to ${GITHUB_SHA}"
+            git push origin main
+          fi
